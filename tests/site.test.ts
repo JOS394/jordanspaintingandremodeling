@@ -191,6 +191,11 @@ test('dist build output contains valid bilingual EN (/) and ES (/es/) pages, hre
   assert.equal(fs.existsSync(path.join(distDir, 'robots.txt')), true);
   assert.equal(fs.existsSync(path.join(distDir, 'favicon.svg')), true);
   assert.equal(fs.existsSync(path.join(distDir, 'og-image.jpg')), true);
+  assert.equal(fs.existsSync(path.join(distDir, 'logos', 'logo-full.svg')), true);
+  assert.equal(
+    fs.existsSync(path.join(distDir, 'logos', 'logo-wordmark.svg')),
+    true,
+  );
   assert.equal(fs.existsSync(path.join(distDir, 'sitemap-index.xml')), true);
 
   const sitemapXml = fs.readFileSync(path.join(distDir, 'sitemap-0.xml'), 'utf8');

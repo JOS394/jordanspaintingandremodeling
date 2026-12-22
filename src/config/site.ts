@@ -668,6 +668,7 @@ export function buildJsonLd(
     description: copy.seo.description,
     inLanguage: copy.lang,
     url: new URL(getLocalePath(locale), config.domain).toString(),
+    logo: `${config.domain}/logos/logo-full.svg`,
     image: `${config.domain}/og-image.jpg`,
     priceRange: '$$',
     ...(contact.e164 ? { telephone: contact.e164 } : {}),
