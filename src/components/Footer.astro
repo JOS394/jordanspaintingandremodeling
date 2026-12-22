@@ -1,0 +1,134 @@
+---
+import Logo from './Logo.astro';
+import {
+  content,
+  getContactLinks,
+  getSocialEntries,
+  siteConfig,
+} from '../config/site';
+
+const copy = content[siteConfig.defaultLocale];
+const contact = getContactLinks(siteConfig.phone, siteConfig.whatsappMessage);
+const socials = getSocialEntries(siteConfig.socials);
+const currentYear = new Date().getFullYear();
+---
+
+<footer class="border-t border-slate-800 bg-slate-950 text-slate-300">
+  <div class="mx-auto max-w-6xl px-4 pt-14 pb-24 sm:px-6 md:pb-12 lg:px-8">
+    <div class="grid grid-cols-1 gap-10 md:grid-cols-12">
+      <div class="md:col-span-5">
+        <a href="#inicio" aria-label={siteConfig.name} class="inline-block">
+          <Logo variant="light" />
+        </a>
+        <p class="mt-4 text-sm font-semibold text-amber-400">
+          {copy.brand.slogan}
+        </p>
+        <p class="mt-3 max-w-md text-sm leading-relaxed text-slate-400">
+          {copy.brand.footerSummary}
+        </p>
+      </div>
+
+      <div class="md:col-span-3">
+        <h2 class="font-display text-sm font-bold tracking-wider text-white uppercase">
+          {copy.footer.quickLinksTitle}
+        </h2>
+        <ul class="mt-4 space-y-2.5 text-sm">
+          {
+            copy.nav.links.map((link) => (
+              <li>
+                <a
+                  href={link.href}
+                  class="text-slate-300 transition-colors hover:text-amber-400"
+                >
+                  {link.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <div class="md:col-span-4">
+        <h2 class="font-display text-sm font-bold tracking-wider text-white uppercase">
+          {copy.footer.contactTitle}
+        </h2>
+        <ul class="mt-4 space-y-2.5 text-sm text-slate-300">
+          <li>{siteConfig.address.full}</li>
+          <li>{siteConfig.hours.days}</li>
+          <li>
+            {
+              contact.isConfigured ? (
+                <a href={contact.telHref} class="font-semibold text-white hover:text-amber-400">
+                  {contact.display}
+                </a>
+              ) : (
+                <span class="text-slate-400">{contact.display}</span>
+              )
+            }
+          </li>
+        </ul>
+
+        <div class="mt-6">
+          <p class="text-xs font-bold tracking-wider text-slate-400 uppercase">
+            {copy.footer.socialsTitle}
+          </p>
+          <div class="mt-3 flex items-center gap-2.5">
+            {
+              socials.map((social) => (
+                <a
+                  href={social.href}
+                  aria-label={
+                    social.isConfigured
+                      ? social.label
+                      : `${social.label} ${copy.footer.socialSoonSuffix}`
+                  }
+                  title={
+                    social.isConfigured
+                      ? social.label
+                      : `${social.label} ${copy.footer.socialSoonSuffix}`
+                  }
+                  {...(social.isConfigured
+                    ? { target: '_blank', rel: 'noopener noreferrer' }
+                    : {})}
+                  class="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-800 bg-slate-900 text-slate-300 transition-colors hover:border-amber-500/60 hover:text-amber-400"
+                >
+                  {social.key === 'facebook' && (
+                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <path d="M13.5 21v-8.2h2.75l.41-3.2H13.5V7.55c0-.93.26-1.56 1.59-1.56h1.7V3.13c-.29-.04-1.3-.13-2.48-.13-2.45 0-4.13 1.5-4.13 4.24v2.36H7.4v3.2h2.78V21h3.32Z" />
+                    </svg>
+                  )}
+                  {social.key === 'instagram' && (
+                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <rect x="3" y="3" width="18" height="18" rx="5" />
+                      <circle cx="12" cy="12" r="4" />
+                      <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+                    </svg>
+                  )}
+                  {social.key === 'tiktok' && (
+                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64c.298 0 .593.047.875.14V9.4a6.33 6.33 0 0 0-1-.08A6.34 6.34 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1.04-.1Z" />
+                    </svg>
+                  )}
+                  {social.key === 'googleBusiness' && (
+                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <path d="M21.35 11.1h-9.18v2.98h5.27c-.23 1.48-1.69 4.35-5.27 4.35-3.17 0-5.76-2.63-5.76-5.87s2.59-5.87 5.76-5.87c1.81 0 3.01.77 3.7 1.43l2.52-2.43C16.77 4.18 14.68 3.25 12.17 3.25 7.21 3.25 3.2 7.27 3.2 12.25s4.01 9 8.97 9c5.18 0 8.61-3.64 8.61-8.77 0-.59-.06-1.04-.14-1.38Z" />
+                    </svg>
+                  )}
+                </a>
+              ))
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-12 border-t border-slate-800/80 pt-6 text-center text-xs text-slate-400 sm:flex sm:items-center sm:justify-between sm:text-left">
+      <p>
+        &copy; {currentYear} {siteConfig.name}. {copy.footer.rightsReserved}
+      </p>
+      <p class="mt-2 sm:mt-0">
+        Springdale, Arkansas &middot; Northwest Arkansas
+      </p>
+    </div>
+  </div>
+</footer>
