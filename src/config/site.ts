@@ -1,4 +1,6 @@
-export type Locale = 'es';
+export type Locale = 'en' | 'es';
+
+export const locales: readonly Locale[] = ['en', 'es'];
 
 export interface SocialLinks {
   facebook: string;
@@ -13,12 +15,11 @@ export interface SiteConfig {
   domain: string;
   defaultLocale: Locale;
   /**
-   * Reemplaza 'PENDING_PHONE_NUMBER' con el número real del cliente
-   * (ej. '+1 (479) 555-0199' o '4795550199') para activar automáticamente
-   * los botones de llamada (tel:), WhatsApp y los datos estructurados JSON-LD.
+   * Replace 'PENDING_PHONE_NUMBER' with the client's final phone number
+   * (e.g. '+1 (479) 555-0199' or '4795550199') to automatically activate
+   * all tel:, WhatsApp (wa.me), and JSON-LD telephone fields in EN and ES.
    */
   phone: string;
-  whatsappMessage: string;
   address: {
     street: string;
     city: string;
@@ -29,11 +30,9 @@ export interface SiteConfig {
   };
   serviceArea: string[];
   hours: {
-    days: string;
     schemaDays: string[];
   };
   maps: {
-    embedUrl: string;
     directionsUrl: string;
   };
   socials: SocialLinks;
@@ -43,10 +42,8 @@ export const siteConfig: SiteConfig = {
   name: "Jordan's Painting & Remodeling",
   shortName: "Jordan's Painting",
   domain: 'https://jordanspaintingandremodeling.com',
-  defaultLocale: 'es',
+  defaultLocale: 'en',
   phone: 'PENDING_PHONE_NUMBER',
-  whatsappMessage:
-    "Hola, me gustaría solicitar un presupuesto gratis con Jordan's Painting & Remodeling.",
   address: {
     street: '1310 Young St',
     city: 'Springdale',
@@ -63,7 +60,6 @@ export const siteConfig: SiteConfig = {
     'Northwest Arkansas',
   ],
   hours: {
-    days: 'Lunes a Sábado',
     schemaDays: [
       'Monday',
       'Tuesday',
@@ -74,8 +70,6 @@ export const siteConfig: SiteConfig = {
     ],
   },
   maps: {
-    embedUrl:
-      'https://maps.google.com/maps?q=1310+Young+St,+Springdale,+AR+72764&z=15&hl=es&output=embed',
     directionsUrl:
       'https://www.google.com/maps/search/?api=1&query=1310+Young+St,+Springdale,+AR+72764',
   },
@@ -86,6 +80,18 @@ export const siteConfig: SiteConfig = {
     googleBusiness: '#',
   },
 };
+
+export function getLocalePath(locale: Locale): string {
+  return locale === 'en' ? '/' : `/${locale}/`;
+}
+
+export function getAlternateLocale(locale: Locale): Locale {
+  return locale === 'en' ? 'es' : 'en';
+}
+
+export function getMapsEmbedUrl(addressFull: string, locale: Locale): string {
+  return `https://maps.google.com/maps?q=${encodeURIComponent(addressFull)}&z=15&hl=${locale}&output=embed`;
+}
 
 export interface ContactLinks {
   isConfigured: boolean;
@@ -98,7 +104,8 @@ export interface ContactLinks {
 export function getContactLinks(
   phone: string,
   whatsappMessage: string,
-  pendingLabel = 'Número por confirmar',
+  pendingLabel = 'Number coming soon',
+  fallbackAnchor = '#contact',
 ): ContactLinks {
   const trimmed = phone.trim();
   const digits = trimmed.replace(/\D/g, '');
@@ -107,8 +114,8 @@ export function getContactLinks(
     return {
       isConfigured: false,
       display: pendingLabel,
-      telHref: '#contacto',
-      whatsappHref: '#contacto',
+      telHref: fallbackAnchor,
+      whatsappHref: fallbackAnchor,
       e164: null,
     };
   }
@@ -164,16 +171,317 @@ export function getSocialEntries(socials: SocialLinks): SocialEntry[] {
   });
 }
 
-export const content = {
+export type ServiceId = 'pintura' | 'stucco' | 'remodelacion';
+export type BenefitIcon =
+  | 'shield'
+  | 'award'
+  | 'handshake'
+  | 'ruler'
+  | 'clipboard'
+  | 'chat';
+
+export interface SiteCopy {
+  lang: Locale;
+  ogLocale: string;
+  ogAlternateLocale: string;
+  skipToContent: string;
+  sections: {
+    hero: string;
+    services: string;
+    benefits: string;
+    contact: string;
+  };
+  languageSwitcher: {
+    ariaLabel: string;
+    switchLabel: string;
+    switchAriaLabel: string;
+  };
+  seo: {
+    title: string;
+    description: string;
+    ogImageAlt: string;
+  };
+  brand: {
+    slogan: string;
+    footerSummary: string;
+  };
+  nav: {
+    ariaLabel: string;
+    mobileToggleOpen: string;
+    mobileToggleClose: string;
+    links: readonly { label: string; href: string }[];
+    ctaLabel: string;
+  };
+  hero: {
+    badge: string;
+    title: string;
+    subtitle: string;
+    callCta: string;
+    whatsappCta: string;
+    imageAlt: string;
+    trustItems: readonly string[];
+  };
+  services: {
+    eyebrow: string;
+    title: string;
+    subtitle: string;
+    cardCta: string;
+    items: readonly {
+      id: ServiceId;
+      tag: string;
+      title: string;
+      description: string;
+      imageAlt: string;
+    }[];
+  };
+  benefits: {
+    eyebrow: string;
+    title: string;
+    subtitle: string;
+    items: readonly {
+      icon: BenefitIcon;
+      title: string;
+      description: string;
+    }[];
+  };
+  cta: {
+    eyebrow: string;
+    title: string;
+    description: string;
+    callCta: string;
+    whatsappCta: string;
+  };
+  contact: {
+    eyebrow: string;
+    title: string;
+    subtitle: string;
+    addressLabel: string;
+    directionsCta: string;
+    hoursLabel: string;
+    hoursValue: string;
+    phoneLabel: string;
+    pendingPhoneLabel: string;
+    pendingPhoneNotice: string;
+    whatsappMessage: string;
+    callCta: string;
+    whatsappCta: string;
+    serviceAreaLabel: string;
+    mapTitle: string;
+  };
+  footer: {
+    quickLinksTitle: string;
+    contactTitle: string;
+    socialsTitle: string;
+    socialSoonSuffix: string;
+    rightsReserved: string;
+  };
+  floatingCta: {
+    callLabel: string;
+    whatsappLabel: string;
+    ariaLabel: string;
+  };
+}
+
+export const content: Record<Locale, SiteCopy> = {
+  en: {
+    lang: 'en',
+    ogLocale: 'en_US',
+    ogAlternateLocale: 'es_US',
+    skipToContent: 'Skip to main content',
+    sections: {
+      hero: 'home',
+      services: 'services',
+      benefits: 'benefits',
+      contact: 'contact',
+    },
+    languageSwitcher: {
+      ariaLabel: 'Select language',
+      switchLabel: 'Ver en Español',
+      switchAriaLabel: 'Switch page to Spanish',
+    },
+    seo: {
+      title:
+        "Jordan's Painting & Remodeling | Painting & Remodeling in Springdale, AR",
+      description:
+        'Professional residential and commercial painting, commercial stucco and facades, and custom remodeling in Springdale, Arkansas and Northwest Arkansas. Request your free estimate today.',
+      ogImageAlt:
+        "Jordan's Painting & Remodeling — Painting and remodeling in Springdale, AR",
+    },
+    brand: {
+      slogan: 'Clean Painting Finishes, Custom-Built Remodeling',
+      footerSummary:
+        'Local contractors in Springdale and Northwest Arkansas specializing in residential & commercial painting, stucco, and custom remodeling with clean, long-lasting finishes.',
+    },
+    nav: {
+      ariaLabel: 'Main navigation',
+      mobileToggleOpen: 'Open navigation menu',
+      mobileToggleClose: 'Close navigation menu',
+      links: [
+        { label: 'Home', href: '#home' },
+        { label: 'Services', href: '#services' },
+        { label: 'Why Us', href: '#benefits' },
+        { label: 'Contact', href: '#contact' },
+      ],
+      ctaLabel: 'Free Estimate',
+    },
+    hero: {
+      badge: 'Springdale & Northwest Arkansas',
+      title: 'Clean Painting Finishes & Custom Remodeling in Springdale, AR',
+      subtitle:
+        'Clean Painting Finishes, Custom-Built Remodeling. We protect and transform homes and commercial spaces with thorough prep work, skilled craftsmanship, and fair per-square-foot pricing.',
+      callCta: 'Call Now',
+      whatsappCta: 'Message on WhatsApp',
+      imageAlt:
+        'Freshly painted residential living space with clean wall finishes, crisp white trim, and natural hardwood flooring',
+      trustItems: [
+        'Free Estimates',
+        'Residential & Commercial',
+        'Monday – Saturday',
+      ],
+    },
+    services: {
+      eyebrow: 'Our Services',
+      title: 'Painting, stucco, and remodeling solutions built to last',
+      subtitle:
+        'Serving residential and commercial projects across Springdale and Northwest Arkansas with spotless prep, reliable scheduling, and durable materials.',
+      cardCta: 'Request an estimate',
+      items: [
+        {
+          id: 'pintura',
+          tag: 'Interior & Exterior',
+          title: 'Residential & Commercial Painting',
+          description:
+            'Crisp interior and exterior finishes backed by thorough surface preparation, careful protection of your property, and durable professional-grade coatings.',
+          imageAlt:
+            'Professional interior painting project with freshly painted walls, crisp white trim, and clean painting tools on a protective drop cloth',
+        },
+        {
+          id: 'stucco',
+          tag: 'Commercial Facades',
+          title: 'Stucco & Commercial Facades',
+          description:
+            'Application, repair, and resurfacing of exterior stucco for storefronts, offices, and commercial buildings built to withstand Arkansas weather.',
+          imageAlt:
+            'Newly finished commercial building facade featuring warm textured exterior stucco and clean architectural edges under a clear sky',
+        },
+        {
+          id: 'remodelacion',
+          tag: 'Custom Projects',
+          title: 'Commercial & Residential Remodeling',
+          description:
+            'Interior and exterior renovations tailored to your space, style, and budget—executed with careful attention to every structural and finish detail.',
+          imageAlt:
+            'Remodeled open-concept kitchen and living area with custom cabinets, quartz island, recessed lighting, and freshly painted walls',
+        },
+      ],
+    },
+    benefits: {
+      eyebrow: 'Why Choose Us',
+      title: 'Quality you can see on every wall, peace of mind at every step',
+      subtitle:
+        'We work as dedicated local contractors committed to your property: clear pricing, direct communication, and guaranteed workmanship.',
+      items: [
+        {
+          icon: 'shield',
+          title: 'Guaranteed Work',
+          description:
+            'We stand behind our surface prep, application, and finishing so your investment looks great for years to come.',
+        },
+        {
+          icon: 'award',
+          title: 'Skilled Craftsmanship',
+          description:
+            'Experienced crew trained in detailed painting, exterior stucco, and remodeling for both homes and commercial properties.',
+        },
+        {
+          icon: 'handshake',
+          title: 'Personalized Service',
+          description:
+            'We listen to your goals, help guide color and material choices, and tailor every project to your space and schedule.',
+        },
+        {
+          icon: 'ruler',
+          title: 'Affordable Per-Sq-Ft Pricing',
+          description:
+            'Competitive, transparent pricing calculated fairly by square foot with no hidden fees or last-minute surprises.',
+        },
+        {
+          icon: 'clipboard',
+          title: 'Free Estimates',
+          description:
+            'We assess your project at no cost and with zero obligation so you receive a clear quote before work begins.',
+        },
+        {
+          icon: 'chat',
+          title: 'Constant Communication',
+          description:
+            'We keep you updated on progress, timelines, and every detail from day one through final walk-through.',
+        },
+      ],
+    },
+    cta: {
+      eyebrow: 'Springdale & Surrounding Areas (Northwest Arkansas)',
+      title: 'Ready to refresh your home or business? Get your free estimate today',
+      description:
+        'Tell us about your painting, stucco, or remodeling project. We serve Springdale, Fayetteville, Rogers, Bentonville, and nearby communities Monday through Saturday.',
+      callCta: 'Call Now',
+      whatsappCta: 'Quote on WhatsApp',
+    },
+    contact: {
+      eyebrow: 'Contact & Location',
+      title: 'Based in Springdale, AR and ready to help',
+      subtitle:
+        'Reach out by phone or WhatsApp to schedule your walk-through and no-obligation free estimate.',
+      addressLabel: 'Address',
+      directionsCta: 'Open in Google Maps',
+      hoursLabel: 'Business Hours',
+      hoursValue: 'Monday – Saturday',
+      phoneLabel: 'Phone / WhatsApp',
+      pendingPhoneLabel: 'Number coming soon',
+      pendingPhoneNotice:
+        'Phone number pending final confirmation. Direct calling and WhatsApp messaging will be active shortly.',
+      whatsappMessage:
+        "Hi, I would like to request a free estimate from Jordan's Painting & Remodeling.",
+      callCta: 'Call Now',
+      whatsappCta: 'Message on WhatsApp',
+      serviceAreaLabel: 'Service Area',
+      mapTitle:
+        "Location of Jordan's Painting & Remodeling at 1310 Young St, Springdale, AR 72764",
+    },
+    footer: {
+      quickLinksTitle: 'Quick Links',
+      contactTitle: 'Contact',
+      socialsTitle: 'Social Media',
+      socialSoonSuffix: '(coming soon)',
+      rightsReserved: 'All rights reserved.',
+    },
+    floatingCta: {
+      callLabel: 'Call',
+      whatsappLabel: 'WhatsApp',
+      ariaLabel: 'Quick contact',
+    },
+  },
   es: {
     lang: 'es',
     ogLocale: 'es_US',
+    ogAlternateLocale: 'en_US',
     skipToContent: 'Saltar al contenido principal',
+    sections: {
+      hero: 'inicio',
+      services: 'servicios',
+      benefits: 'beneficios',
+      contact: 'contacto',
+    },
+    languageSwitcher: {
+      ariaLabel: 'Seleccionar idioma',
+      switchLabel: 'View in English',
+      switchAriaLabel: 'Cambiar página a inglés',
+    },
     seo: {
       title:
         "Jordan's Painting & Remodeling | Pintura y Remodelación en Springdale, AR",
       description:
-        "Servicios profesionales de pintura residencial y comercial, aplicación y reparación de stucco, y remodelación a medida en Springdale, Arkansas y Northwest Arkansas. Solicita tu presupuesto gratis hoy.",
+        'Servicios profesionales de pintura residencial y comercial, aplicación y reparación de stucco, y remodelación a medida en Springdale, Arkansas y Northwest Arkansas. Solicita tu presupuesto gratis hoy.',
       ogImageAlt:
         "Jordan's Painting & Remodeling — Pintura y remodelación en Springdale, AR",
     },
@@ -291,7 +599,8 @@ export const content = {
     },
     cta: {
       eyebrow: 'Springdale y Alrededores (Northwest Arkansas)',
-      title: '¿Listo para renovar tu hogar o negocio? Pide tu presupuesto gratis hoy',
+      title:
+        '¿Listo para renovar tu hogar o negocio? Pide tu presupuesto gratis hoy',
       description:
         'Cuéntanos sobre tu proyecto de pintura, stucco o remodelación. Atendemos Springdale, Fayetteville, Rogers, Bentonville y zonas cercanas de lunes a sábado.',
       callCta: 'Llamar Ahora',
@@ -305,13 +614,18 @@ export const content = {
       addressLabel: 'Dirección',
       directionsCta: 'Abrir en Google Maps',
       hoursLabel: 'Horario de atención',
+      hoursValue: 'Lunes a Sábado',
       phoneLabel: 'Teléfono / WhatsApp',
+      pendingPhoneLabel: 'Número por confirmar',
       pendingPhoneNotice:
         'Número telefónico pendiente de confirmación final. Pronto disponible para llamada directa y WhatsApp.',
+      whatsappMessage:
+        "Hola, me gustaría solicitar un presupuesto gratis con Jordan's Painting & Remodeling.",
       callCta: 'Llamar Ahora',
       whatsappCta: 'Enviar WhatsApp',
       serviceAreaLabel: 'Área de servicio',
-      mapTitle: "Ubicación de Jordan's Painting & Remodeling en 1310 Young St, Springdale, AR 72764",
+      mapTitle:
+        "Ubicación de Jordan's Painting & Remodeling en 1310 Young St, Springdale, AR 72764",
     },
     footer: {
       quickLinksTitle: 'Enlaces rápidos',
@@ -326,12 +640,23 @@ export const content = {
       ariaLabel: 'Contacto rápido',
     },
   },
-} as const;
+};
 
-export type SiteCopy = (typeof content)[Locale];
+export function getLocalizedContact(config: SiteConfig, copy: SiteCopy) {
+  return getContactLinks(
+    config.phone,
+    copy.contact.whatsappMessage,
+    copy.contact.pendingPhoneLabel,
+    `#${copy.sections.contact}`,
+  );
+}
 
-export function buildJsonLd(config: SiteConfig, copy: SiteCopy) {
-  const contact = getContactLinks(config.phone, config.whatsappMessage);
+export function buildJsonLd(
+  config: SiteConfig,
+  copy: SiteCopy,
+  locale: Locale = config.defaultLocale,
+) {
+  const contact = getLocalizedContact(config, copy);
   const sameAs = getSocialEntries(config.socials)
     .filter((item) => item.isConfigured)
     .map((item) => item.href);
@@ -341,7 +666,8 @@ export function buildJsonLd(config: SiteConfig, copy: SiteCopy) {
     '@type': 'HousePainter',
     name: config.name,
     description: copy.seo.description,
-    url: config.domain,
+    inLanguage: copy.lang,
+    url: new URL(getLocalePath(locale), config.domain).toString(),
     image: `${config.domain}/og-image.jpg`,
     priceRange: '$$',
     ...(contact.e164 ? { telephone: contact.e164 } : {}),

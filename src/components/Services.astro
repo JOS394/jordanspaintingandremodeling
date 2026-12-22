@@ -3,10 +3,20 @@ import { Image } from 'astro:assets';
 import paintingImage from '../assets/service-painting.jpg';
 import stuccoImage from '../assets/service-stucco.jpg';
 import remodelingImage from '../assets/service-remodeling.jpg';
-import { content, getContactLinks, siteConfig } from '../config/site';
+import {
+  content,
+  getLocalizedContact,
+  siteConfig,
+  type Locale,
+} from '../config/site';
 
-const copy = content[siteConfig.defaultLocale];
-const contact = getContactLinks(siteConfig.phone, siteConfig.whatsappMessage);
+interface Props {
+  locale?: Locale;
+}
+
+const { locale = siteConfig.defaultLocale } = Astro.props;
+const copy = content[locale];
+const contact = getLocalizedContact(siteConfig, copy);
 const whatsappAttrs = contact.isConfigured
   ? { target: '_blank', rel: 'noopener noreferrer' }
   : {};
@@ -18,7 +28,7 @@ const serviceImages = {
 } as const;
 ---
 
-<section id="servicios" class="scroll-mt-20 bg-white py-20 sm:py-24">
+<section id={copy.sections.services} class="scroll-mt-20 bg-white py-20 sm:py-24">
   <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
     <div class="max-w-2xl">
       <p class="text-sm font-bold tracking-wider text-amber-700 uppercase">

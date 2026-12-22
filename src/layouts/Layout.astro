@@ -2,22 +2,38 @@
 import '@fontsource-variable/inter';
 import '@fontsource-variable/plus-jakarta-sans';
 import '../styles/global.css';
-import { buildJsonLd, content, siteConfig } from '../config/site';
+import {
+  buildJsonLd,
+  content,
+  getLocalePath,
+  locales,
+  siteConfig,
+  type Locale,
+} from '../config/site';
 
 interface Props {
+  locale?: Locale;
   title?: string;
   description?: string;
 }
 
-const copy = content[siteConfig.defaultLocale];
 const {
-  title = copy.seo.title,
-  description = copy.seo.description,
+  locale = siteConfig.defaultLocale,
+  title: titleProp,
+  description: descriptionProp,
 } = Astro.props;
 
-const canonicalUrl = new URL(Astro.url.pathname, siteConfig.domain).toString();
+const copy = content[locale];
+const title = titleProp ?? copy.seo.title;
+const description = descriptionProp ?? copy.seo.description;
+
+const canonicalUrl = new URL(getLocalePath(locale), siteConfig.domain).toString();
+const defaultUrl = new URL(
+  getLocalePath(siteConfig.defaultLocale),
+  siteConfig.domain,
+).toString();
 const ogImageUrl = `${siteConfig.domain}/og-image.jpg`;
-const jsonLd = buildJsonLd(siteConfig, copy);
+const jsonLd = buildJsonLd(siteConfig, copy, locale);
 ---
 
 <!doctype html>
@@ -29,12 +45,23 @@ const jsonLd = buildJsonLd(siteConfig, copy);
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonicalUrl} />
+    {
+      locales.map((loc) => (
+        <link
+          rel="alternate"
+          hreflang={loc}
+          href={new URL(getLocalePath(loc), siteConfig.domain).toString()}
+        />
+      ))
+    }
+    <link rel="alternate" hreflang="x-default" href={defaultUrl} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="theme-color" content="#0F172A" />
 
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
     <meta property="og:locale" content={copy.ogLocale} />
+    <meta property="og:locale:alternate" content={copy.ogAlternateLocale} />
     <meta property="og:site_name" content={siteConfig.name} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
@@ -55,7 +82,7 @@ const jsonLd = buildJsonLd(siteConfig, copy);
   </head>
   <body class="bg-white font-sans text-slate-800 antialiased selection:bg-amber-200 selection:text-slate-950">
     <a
-      href="#contenido-principal"
+      href="#main-content"
       class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-lg focus:bg-slate-900 focus:px-4 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-white focus:shadow-lg"
     >
       {copy.skipToContent}

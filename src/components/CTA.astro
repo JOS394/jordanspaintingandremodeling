@@ -1,8 +1,18 @@
 ---
-import { content, getContactLinks, siteConfig } from '../config/site';
+import {
+  content,
+  getLocalizedContact,
+  siteConfig,
+  type Locale,
+} from '../config/site';
 
-const copy = content[siteConfig.defaultLocale];
-const contact = getContactLinks(siteConfig.phone, siteConfig.whatsappMessage);
+interface Props {
+  locale?: Locale;
+}
+
+const { locale = siteConfig.defaultLocale } = Astro.props;
+const copy = content[locale];
+const contact = getLocalizedContact(siteConfig, copy);
 const whatsappAttrs = contact.isConfigured
   ? { target: '_blank', rel: 'noopener noreferrer' }
   : {};

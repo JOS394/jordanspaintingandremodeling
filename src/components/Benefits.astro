@@ -1,11 +1,16 @@
 ---
-import { content, siteConfig } from '../config/site';
+import { content, siteConfig, type Locale } from '../config/site';
 
-const copy = content[siteConfig.defaultLocale];
+interface Props {
+  locale?: Locale;
+}
+
+const { locale = siteConfig.defaultLocale } = Astro.props;
+const copy = content[locale];
 ---
 
 <section
-  id="beneficios"
+  id={copy.sections.benefits}
   class="scroll-mt-20 border-y border-slate-200/80 bg-slate-50 py-20 sm:py-24"
 >
   <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
