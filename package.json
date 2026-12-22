@@ -10,11 +10,15 @@
     "test": "node --experimental-strip-types --test tests/site.test.ts"
   },
   "dependencies": {
-    "@astrojs/sitemap": "^3.3.0",
+    "@astrojs/sitemap": "^3.7.8",
     "@fontsource-variable/inter": "^5.2.5",
     "@fontsource-variable/plus-jakarta-sans": "^5.2.5",
-    "@tailwindcss/vite": "^4.1.0",
-    "astro": "^5.7.0",
-    "tailwindcss": "^4.1.0"
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.5.3",
+    "tailwindcss": "^4.3.5"
+  },
+  "overrides": {
+    "css-select": "^7.0.0",
+    "css-what": "^8.1.0"
   }
 }
