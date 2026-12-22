@@ -160,6 +160,23 @@ test('dist build output contains valid bilingual EN (/) and ES (/es/) pages, hre
       html.includes(`href="${expectedSwitchHref}"`),
       `Expected language switch link to ${expectedSwitchHref} in ${relPath}`,
     );
+    assert.ok(
+      html.includes('class="ba-slider'),
+      `Expected Before & After comparison sliders in ${relPath}`,
+    );
+    assert.ok(
+      html.includes('id="quote-form"'),
+      `Expected Contact quote form in ${relPath}`,
+    );
+    assert.match(
+      html,
+      />\s*01\s*<\/span>[\s\S]*>\s*02\s*<\/span>[\s\S]*>\s*03\s*<\/span>/,
+      `Expected 3-step Process section in ${relPath}`,
+    );
+    assert.ok(
+      (html.match(/<blockquote\b/g) ?? []).length === 3,
+      `Expected 3 testimonial cards in ${relPath}`,
+    );
     assert.doesNotMatch(html, /tel:PENDING_PHONE_NUMBER/);
     assert.doesNotMatch(html, /wa\.me\/PENDING_PHONE_NUMBER/);
 

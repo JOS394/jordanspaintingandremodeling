@@ -1,0 +1,52 @@
+---
+import { content, siteConfig, type Locale } from '../config/site';
+
+interface Props {
+  locale?: Locale;
+}
+
+const { locale = siteConfig.defaultLocale } = Astro.props;
+const copy = content[locale];
+---
+
+<section
+  id={copy.sections.process}
+  class="scroll-mt-20 border-y border-slate-200/80 bg-slate-50 py-20 sm:py-24"
+>
+  <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+    <div class="mx-auto max-w-2xl text-center">
+      <p class="text-sm font-bold tracking-wider text-amber-700 uppercase">
+        {copy.process.eyebrow}
+      </p>
+      <h2 class="mt-2 font-display text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
+        {copy.process.title}
+      </h2>
+      <p class="mt-3 text-base leading-relaxed text-slate-600 sm:text-lg">
+        {copy.process.subtitle}
+      </p>
+    </div>
+
+    <ol class="relative mt-14 grid grid-cols-1 gap-8 md:grid-cols-3 md:gap-10">
+      <div
+        aria-hidden="true"
+        class="pointer-events-none absolute top-7 right-[16.66%] left-[16.66%] hidden h-0.5 bg-gradient-to-r from-amber-300 via-amber-500/75 to-amber-300 md:block"
+      />
+
+      {
+        copy.process.steps.map((step) => (
+          <li class="relative flex flex-col items-center text-center">
+            <span class="relative z-10 flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-950 font-display text-lg font-extrabold tracking-tight text-amber-400 shadow-md ring-4 ring-slate-50">
+              {step.number}
+            </span>
+            <h3 class="mt-5 font-display text-xl font-bold text-slate-900">
+              {step.title}
+            </h3>
+            <p class="mt-2 max-w-xs text-sm leading-relaxed text-slate-600 sm:text-[15px]">
+              {step.description}
+            </p>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>

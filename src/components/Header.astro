@@ -19,16 +19,16 @@ const contact = getLocalizedContact(siteConfig, copy);
 ---
 
 <header class="sticky top-0 z-40 border-b border-slate-800/90 bg-slate-950/95 backdrop-blur-md">
-  <div class="mx-auto flex h-18 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+  <div class="mx-auto flex h-18 max-w-6xl items-center justify-between gap-6 px-4 sm:px-6 lg:px-8">
     <a
       href={`#${copy.sections.hero}`}
       aria-label={siteConfig.name}
-      class="rounded-lg py-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
+      class="shrink-0 rounded-lg py-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
     >
       <Logo variant="wordmark" />
     </a>
 
-    <nav aria-label={copy.nav.ariaLabel} class="hidden items-center gap-7 md:flex">
+    <nav aria-label={copy.nav.ariaLabel} class="hidden items-center gap-6 lg:flex lg:gap-8">
       {
         copy.nav.links.map((link) => (
           <a
@@ -41,7 +41,7 @@ const contact = getLocalizedContact(siteConfig, copy);
       }
     </nav>
 
-    <div class="hidden items-center gap-3 md:flex">
+    <div class="hidden items-center gap-5 lg:flex">
       <div
         role="group"
         aria-label={copy.languageSwitcher.ariaLabel}
@@ -52,7 +52,7 @@ const contact = getLocalizedContact(siteConfig, copy);
             loc === locale ? (
               <span
                 aria-current="page"
-                class="rounded-lg bg-amber-500 px-2.5 py-1.5 text-slate-950 uppercase"
+                class="rounded-lg bg-slate-700 px-2.5 py-1.5 text-white uppercase"
               >
                 {loc}
               </span>
@@ -61,7 +61,7 @@ const contact = getLocalizedContact(siteConfig, copy);
                 href={getLocalePath(loc)}
                 hreflang={loc}
                 aria-label={copy.languageSwitcher.switchAriaLabel}
-                class="rounded-lg px-2.5 py-1.5 text-slate-300 uppercase transition-colors hover:text-white"
+                class="rounded-lg px-2.5 py-1.5 text-slate-400 uppercase transition-colors hover:text-white"
               >
                 {loc}
               </a>
@@ -70,9 +70,11 @@ const contact = getLocalizedContact(siteConfig, copy);
         }
       </div>
 
+      <span class="h-5 w-px bg-slate-800" aria-hidden="true" />
+
       <a
         href={contact.telHref}
-        class="inline-flex items-center gap-2 rounded-xl bg-amber-500 px-4 py-2.5 text-sm font-bold text-slate-950 shadow-xs transition-colors hover:bg-amber-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
+        class="inline-flex items-center gap-2 rounded-xl bg-amber-500 px-5 py-2.5 text-sm font-bold text-slate-950 shadow-sm shadow-amber-500/20 transition-colors hover:bg-amber-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
       >
         <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 0 0 2.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 0 1-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 0 0-1.091-.852H4.5A2.25 2.25 0 0 0 2.25 4.5v2.25Z" />
@@ -81,7 +83,7 @@ const contact = getLocalizedContact(siteConfig, copy);
       </a>
     </div>
 
-    <div class="flex items-center gap-2 md:hidden">
+    <div class="flex items-center gap-3 lg:hidden">
       <div
         role="group"
         aria-label={copy.languageSwitcher.ariaLabel}
@@ -92,7 +94,7 @@ const contact = getLocalizedContact(siteConfig, copy);
             loc === locale ? (
               <span
                 aria-current="page"
-                class="rounded-lg bg-amber-500 px-2 py-1.5 text-slate-950 uppercase"
+                class="rounded-lg bg-slate-700 px-2 py-1.5 text-white uppercase"
               >
                 {loc}
               </span>
@@ -101,7 +103,7 @@ const contact = getLocalizedContact(siteConfig, copy);
                 href={getLocalePath(loc)}
                 hreflang={loc}
                 aria-label={copy.languageSwitcher.switchAriaLabel}
-                class="rounded-lg px-2 py-1.5 text-slate-300 uppercase transition-colors hover:text-white"
+                class="rounded-lg px-2 py-1.5 text-slate-400 uppercase transition-colors hover:text-white"
               >
                 {loc}
               </a>
@@ -132,7 +134,7 @@ const contact = getLocalizedContact(siteConfig, copy);
 
   <div
     id="mobile-menu"
-    class="hidden border-t border-slate-800 bg-slate-950 px-4 pt-3 pb-5 shadow-xl md:hidden"
+    class="hidden border-t border-slate-800 bg-slate-950 px-4 pt-3 pb-5 shadow-xl lg:hidden"
   >
     <nav aria-label={copy.nav.ariaLabel} class="flex flex-col gap-1">
       {

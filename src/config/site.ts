@@ -17,7 +17,8 @@ export interface SiteConfig {
   /**
    * Replace 'PENDING_PHONE_NUMBER' with the client's final phone number
    * (e.g. '+1 (479) 555-0199' or '4795550199') to automatically activate
-   * all tel:, WhatsApp (wa.me), and JSON-LD telephone fields in EN and ES.
+   * all tel:, WhatsApp (wa.me), quote form WhatsApp dispatch, and JSON-LD
+   * telephone fields in EN and ES.
    */
   phone: string;
   address: {
@@ -99,6 +100,7 @@ export interface ContactLinks {
   telHref: string;
   whatsappHref: string;
   e164: string | null;
+  waDigits: string | null;
 }
 
 export function getContactLinks(
@@ -117,6 +119,7 @@ export function getContactLinks(
       telHref: fallbackAnchor,
       whatsappHref: fallbackAnchor,
       e164: null,
+      waDigits: null,
     };
   }
 
@@ -139,6 +142,7 @@ export function getContactLinks(
     telHref: `tel:${e164}`,
     whatsappHref: `https://wa.me/${e164Digits}?text=${encodeURIComponent(whatsappMessage)}`,
     e164,
+    waDigits: e164Digits,
   };
 }
 
@@ -172,6 +176,7 @@ export function getSocialEntries(socials: SocialLinks): SocialEntry[] {
 }
 
 export type ServiceId = 'pintura' | 'stucco' | 'remodelacion';
+export type GalleryProjectId = 'interior' | 'facade';
 export type BenefitIcon =
   | 'shield'
   | 'award'
@@ -188,7 +193,10 @@ export interface SiteCopy {
   sections: {
     hero: string;
     services: string;
+    gallery: string;
     benefits: string;
+    process: string;
+    testimonials: string;
     contact: string;
   };
   languageSwitcher: {
@@ -234,6 +242,23 @@ export interface SiteCopy {
       imageAlt: string;
     }[];
   };
+  gallery: {
+    eyebrow: string;
+    title: string;
+    subtitle: string;
+    beforeLabel: string;
+    afterLabel: string;
+    sliderHint: string;
+    sliderAriaPrefix: string;
+    projects: readonly {
+      id: GalleryProjectId;
+      title: string;
+      location: string;
+      summary: string;
+      beforeAlt: string;
+      afterAlt: string;
+    }[];
+  };
   benefits: {
     eyebrow: string;
     title: string;
@@ -242,6 +267,28 @@ export interface SiteCopy {
       icon: BenefitIcon;
       title: string;
       description: string;
+    }[];
+  };
+  process: {
+    eyebrow: string;
+    title: string;
+    subtitle: string;
+    steps: readonly {
+      number: string;
+      title: string;
+      description: string;
+    }[];
+  };
+  testimonials: {
+    eyebrow: string;
+    title: string;
+    subtitle: string;
+    ratingAriaLabel: string;
+    items: readonly {
+      quote: string;
+      author: string;
+      location: string;
+      service: string;
     }[];
   };
   cta: {
@@ -255,6 +302,24 @@ export interface SiteCopy {
     eyebrow: string;
     title: string;
     subtitle: string;
+    formTitle: string;
+    formSubtitle: string;
+    nameLabel: string;
+    namePlaceholder: string;
+    phoneInputLabel: string;
+    phonePlaceholder: string;
+    serviceLabel: string;
+    serviceOptions: readonly string[];
+    messageLabel: string;
+    messagePlaceholder: string;
+    submitLabel: string;
+    successTitleConfigured: string;
+    successBodyConfigured: string;
+    successTitlePending: string;
+    successBodyPending: string;
+    copyButtonLabel: string;
+    copiedLabel: string;
+    openWhatsappLabel: string;
     addressLabel: string;
     directionsCta: string;
     hoursLabel: string;
@@ -291,7 +356,10 @@ export const content: Record<Locale, SiteCopy> = {
     sections: {
       hero: 'home',
       services: 'services',
+      gallery: 'projects',
       benefits: 'benefits',
+      process: 'process',
+      testimonials: 'reviews',
       contact: 'contact',
     },
     languageSwitcher: {
@@ -319,6 +387,7 @@ export const content: Record<Locale, SiteCopy> = {
       links: [
         { label: 'Home', href: '#home' },
         { label: 'Services', href: '#services' },
+        { label: 'Projects', href: '#projects' },
         { label: 'Why Us', href: '#benefits' },
         { label: 'Contact', href: '#contact' },
       ],
@@ -326,9 +395,9 @@ export const content: Record<Locale, SiteCopy> = {
     },
     hero: {
       badge: 'Springdale & Northwest Arkansas',
-      title: 'Clean Painting Finishes & Custom Remodeling in Springdale, AR',
+      title: 'Clean Painting & Remodeling in Springdale, AR',
       subtitle:
-        'Clean Painting Finishes, Custom-Built Remodeling. We protect and transform homes and commercial spaces with thorough prep work, skilled craftsmanship, and fair per-square-foot pricing.',
+        'We transform homes and businesses across Northwest Arkansas with thorough surface prep, skilled craftsmanship, and transparent per-square-foot pricing.',
       callCta: 'Call Now',
       whatsappCta: 'Message on WhatsApp',
       imageAlt:
@@ -341,7 +410,7 @@ export const content: Record<Locale, SiteCopy> = {
     },
     services: {
       eyebrow: 'Our Services',
-      title: 'Painting, stucco, and remodeling solutions built to last',
+      title: 'Painting, stucco, and remodeling built to last',
       subtitle:
         'Serving residential and commercial projects across Springdale and Northwest Arkansas with spotless prep, reliable scheduling, and durable materials.',
       cardCta: 'Request an estimate',
@@ -351,7 +420,7 @@ export const content: Record<Locale, SiteCopy> = {
           tag: 'Interior & Exterior',
           title: 'Residential & Commercial Painting',
           description:
-            'Crisp interior and exterior finishes backed by thorough surface preparation, careful protection of your property, and durable professional-grade coatings.',
+            'Crisp interior and exterior finishes backed by thorough surface preparation, careful site protection, and durable coatings.',
           imageAlt:
             'Professional interior painting project with freshly painted walls, crisp white trim, and clean painting tools on a protective drop cloth',
         },
@@ -360,7 +429,7 @@ export const content: Record<Locale, SiteCopy> = {
           tag: 'Commercial Facades',
           title: 'Stucco & Commercial Facades',
           description:
-            'Application, repair, and resurfacing of exterior stucco for storefronts, offices, and commercial buildings built to withstand Arkansas weather.',
+            'Application, repair, and resurfacing of exterior stucco for storefronts, offices, and commercial buildings built for Arkansas weather.',
           imageAlt:
             'Newly finished commercial building facade featuring warm textured exterior stucco and clean architectural edges under a clear sky',
         },
@@ -369,53 +438,144 @@ export const content: Record<Locale, SiteCopy> = {
           tag: 'Custom Projects',
           title: 'Commercial & Residential Remodeling',
           description:
-            'Interior and exterior renovations tailored to your space, style, and budget—executed with careful attention to every structural and finish detail.',
+            'Interior and exterior renovations tailored to your space, goals, and budget with attentive craftsmanship from start to finish.',
           imageAlt:
             'Remodeled open-concept kitchen and living area with custom cabinets, quartz island, recessed lighting, and freshly painted walls',
         },
       ],
     },
+    gallery: {
+      eyebrow: 'Before & After',
+      title: 'See the difference clean prep and finish make',
+      subtitle:
+        'Drag the slider on each project to compare dated, worn surfaces with the finished transformation.',
+      beforeLabel: 'Before',
+      afterLabel: 'After',
+      sliderHint: 'Drag to compare',
+      sliderAriaPrefix: 'Compare before and after for',
+      projects: [
+        {
+          id: 'interior',
+          title: 'Interior Painting & Crisp Trim Refresh',
+          location: 'Springdale, AR · Residential',
+          summary:
+            'Wall patching, full priming, deep slate accent finish, and satin-white crown molding and baseboards.',
+          beforeAlt:
+            'Living room walls before painting showing scuffed dull beige paint and patch marks',
+          afterAlt:
+            'Same living room after painting with crisp slate-navy accent wall, bright white trim, and clean finish',
+        },
+        {
+          id: 'facade',
+          title: 'Commercial Stucco & Facade Restoration',
+          location: 'Northwest Arkansas · Commercial',
+          summary:
+            'Crack repair, exterior stucco resurfacing, weatherproof coating, and crisp dark slate trim accents.',
+          beforeAlt:
+            'Commercial building facade before stucco restoration showing weathered stains and cracked paint',
+          afterAlt:
+            'Restored commercial building facade with fresh uniform sand-beige textured stucco and crisp dark trim',
+        },
+      ],
+    },
     benefits: {
       eyebrow: 'Why Choose Us',
-      title: 'Quality you can see on every wall, peace of mind at every step',
+      title: 'Quality on every wall, clarity at every step',
       subtitle:
-        'We work as dedicated local contractors committed to your property: clear pricing, direct communication, and guaranteed workmanship.',
+        'Local Northwest Arkansas contractors focused on transparent pricing, clean work, and guaranteed results.',
       items: [
         {
           icon: 'shield',
           title: 'Guaranteed Work',
           description:
-            'We stand behind our surface prep, application, and finishing so your investment looks great for years to come.',
+            'Solid surface prep and durable finishes backed by our workmanship guarantee.',
         },
         {
           icon: 'award',
           title: 'Skilled Craftsmanship',
           description:
-            'Experienced crew trained in detailed painting, exterior stucco, and remodeling for both homes and commercial properties.',
+            'Experienced crew trained in detailed painting, stucco, and custom remodeling.',
         },
         {
           icon: 'handshake',
           title: 'Personalized Service',
           description:
-            'We listen to your goals, help guide color and material choices, and tailor every project to your space and schedule.',
+            'Direct guidance on colors, materials, and scheduling tailored to your space.',
         },
         {
           icon: 'ruler',
-          title: 'Affordable Per-Sq-Ft Pricing',
+          title: 'Fair Per-Sq-Ft Pricing',
           description:
-            'Competitive, transparent pricing calculated fairly by square foot with no hidden fees or last-minute surprises.',
+            'Clear, affordable pricing by square foot with zero hidden fees.',
         },
         {
           icon: 'clipboard',
           title: 'Free Estimates',
           description:
-            'We assess your project at no cost and with zero obligation so you receive a clear quote before work begins.',
+            'Fast on-site walkthroughs and transparent written quotes at no cost.',
         },
         {
           icon: 'chat',
           title: 'Constant Communication',
           description:
-            'We keep you updated on progress, timelines, and every detail from day one through final walk-through.',
+            'Clear updates on schedule and progress from day one to final walkthrough.',
+        },
+      ],
+    },
+    process: {
+      eyebrow: 'How We Work',
+      title: 'A simple 3-step process from quote to spotless finish',
+      subtitle:
+        'No guesswork or surprises—just clear steps so you always know what comes next.',
+      steps: [
+        {
+          number: '01',
+          title: 'On-Site Visit',
+          description:
+            'We walk your home or commercial property, review surfaces, and listen to your goals.',
+        },
+        {
+          number: '02',
+          title: 'Free Estimate',
+          description:
+            'You receive a clear, fair per-square-foot quote and timeline with zero obligation.',
+        },
+        {
+          number: '03',
+          title: 'Clean Execution',
+          description:
+            'We protect your space, deliver crisp finishes on schedule, and leave everything spotless.',
+        },
+      ],
+    },
+    testimonials: {
+      eyebrow: 'Client Reviews',
+      title: 'Trusted by homeowners and businesses across NWA',
+      subtitle:
+        'Consistent prep work, clean lines, and dependable communication on every project.',
+      ratingAriaLabel: '5 out of 5 stars',
+      // Replace sample reviews below with verified Google Business reviews when live
+      items: [
+        {
+          quote:
+            'Super clean cut lines around our ceilings and baseboards. They protected all our floors, finished right on time, and left the house spotless.',
+          author: 'Carlos M.',
+          location: 'Springdale, AR',
+          service: 'Interior Painting',
+        },
+        {
+          quote:
+            'They repaired and resurfaced the stucco front on our commercial building. The facade looks brand new and pricing per square foot was very fair.',
+          author: 'David R.',
+          location: 'Rogers, AR',
+          service: 'Commercial Stucco',
+        },
+        {
+          quote:
+            'Clear communication from the free estimate to the final walk-through. Our remodeled living area and kitchen look sharp and well built.',
+          author: 'Sarah T.',
+          location: 'Fayetteville, AR',
+          service: 'Residential Remodeling',
         },
       ],
     },
@@ -423,15 +583,41 @@ export const content: Record<Locale, SiteCopy> = {
       eyebrow: 'Springdale & Surrounding Areas (Northwest Arkansas)',
       title: 'Ready to refresh your home or business? Get your free estimate today',
       description:
-        'Tell us about your painting, stucco, or remodeling project. We serve Springdale, Fayetteville, Rogers, Bentonville, and nearby communities Monday through Saturday.',
+        'Tell us about your painting, stucco, or remodeling project. Serving Springdale, Fayetteville, Rogers, Bentonville, and nearby communities Monday through Saturday.',
       callCta: 'Call Now',
       whatsappCta: 'Quote on WhatsApp',
     },
     contact: {
       eyebrow: 'Contact & Location',
-      title: 'Based in Springdale, AR and ready to help',
+      title: 'Request your free estimate in Springdale, AR',
       subtitle:
-        'Reach out by phone or WhatsApp to schedule your walk-through and no-obligation free estimate.',
+        'Send your project details below or reach out directly by phone or WhatsApp.',
+      formTitle: 'Quick Estimate Request',
+      formSubtitle: 'Tell us what you need and we will follow up promptly.',
+      nameLabel: 'Full Name',
+      namePlaceholder: 'e.g. Michael Johnson',
+      phoneInputLabel: 'Phone Number',
+      phonePlaceholder: 'e.g. (479) 555-0199',
+      serviceLabel: 'Service Needed',
+      serviceOptions: [
+        'Residential & Commercial Painting',
+        'Stucco & Commercial Facades',
+        'Commercial & Residential Remodeling',
+        'Other / Multiple Services',
+      ],
+      messageLabel: 'Project Details',
+      messagePlaceholder:
+        'Approximate area, interior/exterior, or timeline...',
+      submitLabel: 'Request Free Estimate',
+      successTitleConfigured: 'Your quote message is ready!',
+      successBodyConfigured:
+        'WhatsApp opened with your project details. You can also copy or reopen it below.',
+      successTitlePending: 'Quote summary ready',
+      successBodyPending:
+        'Direct WhatsApp dispatch activates as soon as the final phone number is confirmed. Copy your message below to save or send it.',
+      copyButtonLabel: 'Copy message',
+      copiedLabel: 'Copied!',
+      openWhatsappLabel: 'Open in WhatsApp',
       addressLabel: 'Address',
       directionsCta: 'Open in Google Maps',
       hoursLabel: 'Business Hours',
@@ -439,7 +625,7 @@ export const content: Record<Locale, SiteCopy> = {
       phoneLabel: 'Phone / WhatsApp',
       pendingPhoneLabel: 'Number coming soon',
       pendingPhoneNotice:
-        'Phone number pending final confirmation. Direct calling and WhatsApp messaging will be active shortly.',
+        'Phone number pending final confirmation. Direct calling and WhatsApp will be live shortly.',
       whatsappMessage:
         "Hi, I would like to request a free estimate from Jordan's Painting & Remodeling.",
       callCta: 'Call Now',
@@ -469,7 +655,10 @@ export const content: Record<Locale, SiteCopy> = {
     sections: {
       hero: 'inicio',
       services: 'servicios',
+      gallery: 'proyectos',
       benefits: 'beneficios',
+      process: 'proceso',
+      testimonials: 'testimonios',
       contact: 'contacto',
     },
     languageSwitcher: {
@@ -497,6 +686,7 @@ export const content: Record<Locale, SiteCopy> = {
       links: [
         { label: 'Inicio', href: '#inicio' },
         { label: 'Servicios', href: '#servicios' },
+        { label: 'Proyectos', href: '#proyectos' },
         { label: 'Beneficios', href: '#beneficios' },
         { label: 'Contacto', href: '#contacto' },
       ],
@@ -504,9 +694,9 @@ export const content: Record<Locale, SiteCopy> = {
     },
     hero: {
       badge: 'Springdale y Northwest Arkansas',
-      title: 'Acabados Limpios en Pintura y Remodelaciones en Springdale, AR',
+      title: 'Pintura y Remodelación en Springdale, AR',
       subtitle:
-        'Acabados Limpios en Pintura, Remodelaciones Construidas a Medida. Protegemos y renovamos hogares y negocios con preparación detallada, mano de obra calificada y precios claros por pie cuadrado.',
+        'Renovamos hogares y negocios en Northwest Arkansas con acabados limpios, preparación profesional, mano de obra calificada y precios claros por pie cuadrado.',
       callCta: 'Llamar Ahora',
       whatsappCta: 'Enviar Mensaje / WhatsApp',
       imageAlt:
@@ -529,7 +719,7 @@ export const content: Record<Locale, SiteCopy> = {
           tag: 'Interiores y Exteriores',
           title: 'Pintura Residencial y Comercial',
           description:
-            'Interiores y exteriores con acabados limpios, preparación profesional de superficies, protección cuidadosa de tus espacios y materiales duraderos.',
+            'Interiores y exteriores con acabados limpios, preparación profesional de superficies y materiales duraderos.',
           imageAlt:
             'Trabajo profesional de pintura interior con muros recién pintados, molduras blancas impecables y rodillo limpio sobre lona protectora',
         },
@@ -538,7 +728,7 @@ export const content: Record<Locale, SiteCopy> = {
           tag: 'Fachadas y Revestimientos',
           title: 'Stucco y Fachadas Comerciales',
           description:
-            'Aplicación, reparación y revestimiento de stucco para exteriores y fachadas de locales, oficinas o edificios comerciales con resistencia climática.',
+            'Aplicación, reparación y revestimiento de stucco para exteriores y fachadas de locales o edificios comerciales.',
           imageAlt:
             'Fachada comercial recién terminada con revestimiento de stucco texturizado en tono arena y terminaciones limpias bajo cielo despejado',
         },
@@ -547,53 +737,143 @@ export const content: Record<Locale, SiteCopy> = {
           tag: 'Proyectos a Medida',
           title: 'Remodelación Comercial y Residencial',
           description:
-            'Renovación de espacios interiores y exteriores adaptados a las necesidades, estilo y presupuesto de cada cliente, cuidando cada detalle constructivo.',
+            'Renovación de espacios interiores y exteriores adaptados a las necesidades, estilo y presupuesto de cada cliente.',
           imageAlt:
             'Cocina y sala remodeladas con gabinetes a medida, isla moderna, iluminación empotrada y pintura interior impecable',
         },
       ],
     },
+    gallery: {
+      eyebrow: 'Antes y Después',
+      title: 'Mira la diferencia de una preparación y acabado limpios',
+      subtitle:
+        'Desliza la barra en cada proyecto para comparar las superficies desgastadas con el resultado final.',
+      beforeLabel: 'Antes',
+      afterLabel: 'Después',
+      sliderHint: 'Desliza para comparar',
+      sliderAriaPrefix: 'Comparar antes y después de',
+      projects: [
+        {
+          id: 'interior',
+          title: 'Pintura Interior y Renovación de Molduras',
+          location: 'Springdale, AR · Residencial',
+          summary:
+            'Resane de muros, sellado completo, muro de acento azul pizarra y molduras blancas en acabado limpio.',
+          beforeAlt:
+            'Sala antes de pintar mostrando paredes beige desgastadas, marcas y zonas resanadas',
+          afterAlt:
+            'Misma sala después de pintar con muro azul pizarra, molduras blancas impecables y acabado parejo',
+        },
+        {
+          id: 'facade',
+          title: 'Restauración de Stucco y Fachada Comercial',
+          location: 'Northwest Arkansas · Comercial',
+          summary:
+            'Reparación de grietas, nuevo revestimiento de stucco exterior y pintura de remates resistentes al clima.',
+          beforeAlt:
+            'Fachada comercial antes de restaurar mostrando manchas de humedad y stucco agrietado',
+          afterAlt:
+            'Fachada comercial restaurada con stucco texturizado tono arena uniforme y remates oscuros limpios',
+        },
+      ],
+    },
     benefits: {
       eyebrow: 'Por Qué Elegirnos',
-      title: 'Calidad que se nota en cada pared y tranquilidad en cada etapa',
+      title: 'Calidad en cada pared y claridad en cada etapa',
       subtitle:
-        'Trabajamos como contratistas locales comprometidos con tu propiedad: presupuestos transparentes, comunicación directa y resultados garantizados.',
+        'Contratistas locales en Northwest Arkansas enfocados en presupuestos claros, limpieza y resultados garantizados.',
       items: [
         {
           icon: 'shield',
           title: 'Trabajos Garantizados',
           description:
-            'Respaldamos la calidad de nuestra preparación, aplicación y acabados para que tu inversión luzca bien por años.',
+            'Preparación sólida y acabados duraderos respaldados por nuestra garantía.',
         },
         {
           icon: 'award',
           title: 'Mano de Obra Calificada',
           description:
-            'Equipo con experiencia en pintura fina, stucco y remodelación tanto en viviendas como en locales comerciales.',
+            'Equipo con experiencia en pintura fina, stucco y remodelación a medida.',
         },
         {
           icon: 'handshake',
           title: 'Trato Personalizado',
           description:
-            'Escuchamos tus metas, te asesoramos en colores y materiales, y adaptamos el proyecto a tu espacio y horario.',
+            'Asesoría directa en colores, materiales y horarios según tu espacio.',
         },
         {
           icon: 'ruler',
-          title: 'Precio Accesible por Pie Cuadrado',
+          title: 'Precio Accesible por Pie²',
           description:
-            'Tarifas competitivas y transparentes calculadas de forma justa por pie cuadrado, sin cargos sorpresa.',
+            'Tarifas competitivas y transparentes por pie cuadrado, sin sorpresas.',
         },
         {
           icon: 'clipboard',
           title: 'Presupuesto Gratis',
           description:
-            'Evaluamos tu proyecto sin costo ni compromiso para darte una cotización clara antes de empezar.',
+            'Visita y cotización clara por escrito sin costo ni compromiso.',
         },
         {
           icon: 'chat',
           title: 'Comunicación Constante',
           description:
-            'Te mantenemos informado sobre avances, tiempos y cada detalle del trabajo desde el primer día hasta la entrega.',
+            'Avances claros y contacto directo desde el primer día hasta la entrega.',
+        },
+      ],
+    },
+    process: {
+      eyebrow: 'Cómo Trabajamos',
+      title: 'Un proceso claro en 3 pasos de la visita a la entrega',
+      subtitle:
+        'Sin complicaciones ni sorpresas: sabes exactamente qué sigue en cada etapa.',
+      steps: [
+        {
+          number: '01',
+          title: 'Visita',
+          description:
+            'Evaluamos tu hogar o negocio, revisamos las superficies y escuchamos tus objetivos.',
+        },
+        {
+          number: '02',
+          title: 'Presupuesto',
+          description:
+            'Recibes una cotización gratis y transparente por pie cuadrado junto con el tiempo estimado.',
+        },
+        {
+          number: '03',
+          title: 'Ejecución',
+          description:
+            'Protegemos tus espacios, entregamos acabados limpios a tiempo y dejamos todo impecable.',
+        },
+      ],
+    },
+    testimonials: {
+      eyebrow: 'Testimonios',
+      title: 'La confianza de hogares y negocios en Northwest Arkansas',
+      subtitle:
+        'Preparación cuidadosa, líneas limpias y cumplimiento en cada proyecto.',
+      ratingAriaLabel: '5 de 5 estrellas',
+      items: [
+        {
+          quote:
+            'Cortes súper limpios en techos y zoclos. Protegieron todos los pisos, terminaron a tiempo y dejaron la casa impecable.',
+          author: 'Carlos M.',
+          location: 'Springdale, AR',
+          service: 'Pintura Interior',
+        },
+        {
+          quote:
+            'Repararon y renovaron el stucco de la fachada de nuestro local. Quedó como nuevo y el precio por pie cuadrado fue muy justo.',
+          author: 'David R.',
+          location: 'Rogers, AR',
+          service: 'Stucco Comercial',
+        },
+        {
+          quote:
+            'Excelente comunicación desde el presupuesto gratis hasta la entrega final. Nuestra sala y cocina remodeladas quedaron increíbles.',
+          author: 'Sarah T.',
+          location: 'Fayetteville, AR',
+          service: 'Remodelación Residencial',
         },
       ],
     },
@@ -608,9 +888,35 @@ export const content: Record<Locale, SiteCopy> = {
     },
     contact: {
       eyebrow: 'Contacto y Ubicación',
-      title: 'Estamos en Springdale, AR listos para ayudarte',
+      title: 'Solicita tu presupuesto gratis en Springdale, AR',
       subtitle:
-        'Contáctanos por llamada o WhatsApp para coordinar tu visita y presupuesto sin compromiso.',
+        'Envíanos los detalles de tu proyecto o contáctanos directamente por llamada o WhatsApp.',
+      formTitle: 'Cotización Rápida',
+      formSubtitle: 'Cuéntanos qué necesitas y te responderemos muy pronto.',
+      nameLabel: 'Nombre completo',
+      namePlaceholder: 'Ej. Juan Pérez',
+      phoneInputLabel: 'Teléfono',
+      phonePlaceholder: 'Ej. (479) 555-0199',
+      serviceLabel: 'Servicio',
+      serviceOptions: [
+        'Pintura Residencial y Comercial',
+        'Stucco y Fachadas Comerciales',
+        'Remodelación Comercial y Residencial',
+        'Otro / Varios servicios',
+      ],
+      messageLabel: 'Mensaje',
+      messagePlaceholder:
+        'Cuéntanos el espacio aproximado, interior/exterior o fecha ideal...',
+      submitLabel: 'Solicitar Presupuesto Gratis',
+      successTitleConfigured: '¡Tu solicitud está lista!',
+      successBodyConfigured:
+        'Se abrió WhatsApp con los detalles de tu proyecto. También puedes copiar o volver a abrir el mensaje abajo.',
+      successTitlePending: 'Resumen de cotización listo',
+      successBodyPending:
+        'El envío directo por WhatsApp se activará al confirmar el número final. Puedes copiar tu mensaje abajo para guardarlo o enviarlo.',
+      copyButtonLabel: 'Copiar mensaje',
+      copiedLabel: '¡Copiado!',
+      openWhatsappLabel: 'Abrir en WhatsApp',
       addressLabel: 'Dirección',
       directionsCta: 'Abrir en Google Maps',
       hoursLabel: 'Horario de atención',

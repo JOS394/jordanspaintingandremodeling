@@ -3,7 +3,10 @@ import Layout from '../layouts/Layout.astro';
 import Header from './Header.astro';
 import Hero from './Hero.astro';
 import Services from './Services.astro';
+import Gallery from './Gallery.astro';
 import Benefits from './Benefits.astro';
+import Process from './Process.astro';
+import Testimonials from './Testimonials.astro';
 import CTA from './CTA.astro';
 import Contact from './Contact.astro';
 import Footer from './Footer.astro';
@@ -22,7 +25,10 @@ const { locale } = Astro.props;
   <main id="main-content">
     <Hero locale={locale} />
     <Services locale={locale} />
+    <Gallery locale={locale} />
     <Benefits locale={locale} />
+    <Process locale={locale} />
+    <Testimonials locale={locale} />
     <CTA locale={locale} />
     <Contact locale={locale} />
   </main>
