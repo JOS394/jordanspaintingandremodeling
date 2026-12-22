@@ -44,7 +44,7 @@ export const siteConfig: SiteConfig = {
   shortName: "Jordan's Painting",
   domain: 'https://jordanspaintingandremodeling.com',
   defaultLocale: 'en',
-  phone: 'PENDING_PHONE_NUMBER',
+  phone: '+1 (479) 925 6029',
   address: {
     street: '1310 Young St',
     city: 'Springdale',

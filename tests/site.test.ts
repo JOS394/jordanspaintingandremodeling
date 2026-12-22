@@ -81,17 +81,23 @@ test('getSocialEntries distinguishes placeholder # from configured https URLs', 
 });
 
 test('buildJsonLd produces localized schema and omits placeholder telephone/sameAs', () => {
-  const enSchema = buildJsonLd(siteConfig, content.en, 'en');
-  assert.equal(enSchema['@type'], 'HousePainter');
-  assert.equal(enSchema.inLanguage, 'en');
-  assert.equal(enSchema.url, 'https://jordanspaintingandremodeling.com/');
-  assert.equal('telephone' in enSchema, false);
-  assert.equal('sameAs' in enSchema, false);
+  const pendingSchema = buildJsonLd(
+    { ...siteConfig, phone: 'PENDING_PHONE_NUMBER' },
+    content.en,
+    'en',
+  );
+  assert.equal(pendingSchema['@type'], 'HousePainter');
+  assert.equal(pendingSchema.inLanguage, 'en');
+  assert.equal(pendingSchema.url, 'https://jordanspaintingandremodeling.com/');
+  assert.equal('telephone' in pendingSchema, false);
+  assert.equal('sameAs' in pendingSchema, false);
+
+  const liveEnSchema = buildJsonLd(siteConfig, content.en, 'en');
+  assert.equal(liveEnSchema.telephone, '+14799256029');
 
   const esLiveSchema = buildJsonLd(
     {
       ...siteConfig,
-      phone: '+1 (479) 555-0199',
       socials: {
         ...siteConfig.socials,
         facebook: 'https://facebook.com/jordanspainting',
@@ -102,7 +108,7 @@ test('buildJsonLd produces localized schema and omits placeholder telephone/same
   );
   assert.equal(esLiveSchema.inLanguage, 'es');
   assert.equal(esLiveSchema.url, 'https://jordanspaintingandremodeling.com/es/');
-  assert.equal(esLiveSchema.telephone, '+14795550199');
+  assert.equal(esLiveSchema.telephone, '+14799256029');
   assert.deepEqual(esLiveSchema.sameAs, ['https://facebook.com/jordanspainting']);
 });
 
@@ -177,6 +183,18 @@ test('dist build output contains valid bilingual EN (/) and ES (/es/) pages, hre
       (html.match(/<blockquote\b/g) ?? []).length === 3,
       `Expected 3 testimonial cards in ${relPath}`,
     );
+    assert.ok(
+      html.includes('href="tel:+14799256029"'),
+      `Expected live tel:+14799256029 link in ${relPath}`,
+    );
+    assert.ok(
+      html.includes('https://wa.me/14799256029?text='),
+      `Expected live WhatsApp link in ${relPath}`,
+    );
+    assert.ok(
+      html.includes('data-wa-digits="14799256029"'),
+      `Expected quote form WhatsApp digits in ${relPath}`,
+    );
     assert.doesNotMatch(html, /tel:PENDING_PHONE_NUMBER/);
     assert.doesNotMatch(html, /wa\.me\/PENDING_PHONE_NUMBER/);
 
@@ -187,6 +205,7 @@ test('dist build output contains valid bilingual EN (/) and ES (/es/) pages, hre
     const ld = JSON.parse(ldMatch[1]);
     assert.equal(ld['@type'], 'HousePainter');
     assert.equal(ld.inLanguage, expectedLang);
+    assert.equal(ld.telephone, '+14799256029');
     assert.equal(ld.address.addressLocality, 'Springdale');
   };
 
